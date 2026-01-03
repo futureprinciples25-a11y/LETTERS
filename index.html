@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chavadon Word Games</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--border);
+        }
+
+        .screen { display: none; animation: fadeIn 0.3s ease-in; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn {
+            color: white; border: none; padding: 16px; border-radius: 15px;
+            font-size: 1.1rem; font-weight: 600; cursor: pointer;
+            width: 100%; margin: 10px 0; transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-purple { background: var(--secondary); }
+        .btn-pink { background: var(--accent); }
+        .btn-gray { background: #94a3b8; box-shadow: none; }
+        .btn-danger { background: var(--danger); }
+
+        input {
+            width: 100%; padding: 15px; font-size: 2rem;
+            background: #f8fafc; border: 2px solid var(--border);
+            border-radius: 15px; color: var(--text-main);
+            text-align: center; text-transform: uppercase; outline: none; margin: 20px 0;
+        }
+
+        .word-stack {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+            margin-top: 20px; min-height: 50px; max-height: 150px;
+            overflow-y: auto; padding: 15px; background: #f1f5f9; border-radius: 15px;
+        }
+        .word-tag {
+            background: white; color: var(--primary); padding: 8px 15px;
+            border-radius: 10px; font-weight: bold; border: 1px solid var(--border); font-size: 0.9rem;
+        }
+        .timer { font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="hub-screen" class="screen active">
+        <h1 style="font-size: 2rem; color: var(--primary);">2/3-LETTER</h1>
+        <p style="color: #64748b;">เลือกโหมดฝึกฝนคำศัพท์</p>
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 25px 0;">
+        <button class="btn btn-purple" onclick="showScreen('2letter-screen')">1. 2-Letter Challenge</button>
+        <button class="btn btn-pink" onclick="showScreen('3letter-screen')">2. 3-Letter Challenge</button>
+    </div>
+
+    <div id="2letter-screen" class="screen">
+        <h2 style="color:var(--secondary)">2-LETTER MODE</h2>
+        <div id="g2-timer" class="timer">00:00</div>
+        <input type="text" id="g2-input" maxlength="2" placeholder="??" autocomplete="off">
+        <div class="word-stack" id="g2-stack"></div>
+        <button class="btn btn-danger" onclick="finishGame('g2', words2)">🏁 เสร็จสิ้น</button>
+        <button class="btn btn-gray" onclick="showScreen('hub-screen')">🏠 กลับหน้าหลัก</button>
+    </div>
+
+    <div id="3letter-screen" class="screen">
+        <h2 style="color:var(--accent)">3-LETTER MODE</h2>
+        <div id="g3-timer" class="timer">00:00</div>
+        <input type="text" id="g3-input" maxlength="3" placeholder="???" autocomplete="off">
+        <div class="word-stack" id="g3-stack"></div>
+        <button class="btn btn-danger" onclick="finishGame('g3', words3)">🏁 เสร็จสิ้น</button>
+        <button class="btn btn-gray" onclick="showScreen('hub-screen')">🏠 กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<script>
+    // --- ฐานข้อมูลคำศัพท์ ---
+    const words2 = ["AA","AB","AD","AE","AG","AH","AI","AL","AM","AN","AR","AS","AT","AW","AX","AY","BA","BE","BI","BO","BY","CH","DA","DE","DI","DO","EA","ED","EE","EF","EH","EL","EM","EN","ER","ES","ET","EW","EX","FA","FE","FY","GI","GO","GU","HA","HE","HI","HM","HO","ID","IF","IN","IO","IS","IT","JA","JO","KA","KI","KO","KY","LA","LI","LO","MA","ME","MI","MM","MO","MU","MY","NA","NE","NO","NU","NY","OB","OD","OE","OF","OH","OI","OK","OM","ON","OP","OR","OS","OT","OW","OX","OY","PA","PE","PI","PO","QI","RE","SH","SI","SO","ST","TA","TE","TI","TO","UG","UH","UM","UN","UP","US","UT","WE","WO","XI","XU","YA","YE","YO","ZA","ZO","YU","OO","UR","OU","ZE"];
+    const words3 = [
+    "AAH","AAL","AAS","ABA","ABB","ABS","ABY","ACE","ACH","ACK","ACT","ADD","ADO","ADS","ADZ","AFF","AFT","AGA","AGE","AGO","AGS","AHA","AHI","AHS","AIA","AID","AIL","AIM","AIN","AIR","AIS","AIT","AJI","AKA","AKE","ALA","ALB","ALE","ALL","ALP","ALS","ALT","ALU","AMA","AME","AMI","AMP","AMU","ANA","AND","ANE","ANI","ANN","ANS","ANT","ANY","APE","APO","APP","APT","ARB","ARC","ARD","ARE","ARF","ARK","ARM","ARS","ART","ARY","ASH","ASK","ASP","ASS","ATE","ATT","AUA","AUE","AUF","AUK","AVA","AVE","AVO","AWA","AWE","AWL","AWN","AXE","AYE","AYS","AZO",
+    "BAA","BAD","BAE","BAG","BAH","BAL","BAM","BAN","BAO","BAP","BAR","BAS","BAT","BAW","BAY","BED","BEE","BEG","BEL","BEN","BES","BET","BEY","BEZ","BIB","BID","BIG","BIN","BIO","BIS","BIT","BIZ","BOA","BOB","BOD","BOG","BOH","BOI","BOK","BON","BOO","BOP","BOR","BOT","BOW","BOX","BOY","BRA","BRO","BRR","BRU","BUB","BUD","BUG","BUM","BUN","BUR","BUS","BUT","BUY","BYE","BYS",
+    "CAB","CAD","CAF","CAG","CAK","CAL","CAM","CAN","CAP","CAR","CAT","CAW","CAY","CAZ","CEE","CEL","CEP","CHA","CHE","CHI","CHW","CIG","CIS","CIT","CLY","COB","COD","COE","COG","COL","CON","COO","COP","COR","COS","COT","COW","COX","COY","COZ","CRU","CRY","CUB","CUD","CUE","CUM","CUP","CUR","CUT","CUZ","CWN","CYS",
+    "DAB","DAD","DAE","DAG","DAH","DAK","DAL","DAM","DAN","DAP","DAS","DAW","DAY","DBA","DEB","DEE","DEF","DEG","DEI","DEL","DEN","DEV","DEW","DEX","DEY","DIB","DID","DIE","DIG","DIN","DIP","DIS","DIT","DIV","DOB","DOC","DOD","DOE","DOG","DOH","DOL","DOM","DON","DOO","DOP","DOR","DOS","DOT","DOW","DOX","DOY","DRY","DSO","DUB","DUD","DUE","DUG","DUH","DUI","DUM","DUN","DUO","DUP","DUX","DYE","DZO",
+    "EAD","EAT","EAU","EBB","EBS","ECH","ECO","ECU","EDH","EDS","EEK","EEL","EEN","EFF","EFS","EFT","EGG","EGO","EHS","EIK","EKE","ELD","ELF","ELK","ELL","ELM","ELS","ELT","EME","EMO","EMS","EMU","END","ENE","ENG","ENS","EON","ERA","ERE","ERF","ERG","ERK","ERN","ERR","ERS","ESS","EST","ETA","ETH","EUK","EVE","EVO","EWE","EWK","EWT","EXO","EYE",
+    "FAB","FAD","FAE","FAG","FAH","FAN","FAP","FAR","FAS","FAT","FAW","FAX","FAY","FED","FEE","FEG","FEH","FEM","FEN","FER","FES","FET","FEU","FEW","FEY","FEZ","FIB","FID","FIE","FIG","FIL","FIN","FIR","FIT","FIX","FIZ","FLU","FLY","FOB","FOE","FOG","FOH","FON","FOO","FOR","FOS","FOT","FOU","FOX","FOY","FRA","FRO","FRY","FUB","FUD","FUG","FUM","FUN","FUR",
+    "GAB","GAD","GAE","GAG","GAL","GAM","GAN","GAP","GAR","GAS","GAT","GAU","GAW","GAY","GED","GEE","GEL","GEM","GEN","GEO","GER","GET","GEY","GHI","GIB","GID","GIE","GIF","GIG","GIN","GIO","GIP","GIS","GIT","GJU","GNU","GOA","GOB","GOD","GOE","GOG","GOI","GON","GOO","GOR","GOS","GOT","GOV","GOX","GOY","GUB","GUE","GUL","GUM","GUN","GUP","GUR","GUS","GUT","GUV","GUY","GYP","GYZ",
+    "HAD","HAE","HAG","HAH","HAI","HAJ","HAM","HAN","HAO","HAP","HAS","HAT","HAW","HAY","HEH","HEM","HEN","HEP","HER","HES","HET","HEW","HEX","HEY","HIC","HID","HIE","HIM","HIN","HIP","HIS","HIT","HMM","HOA","HOB","HOC","HOD","HOE","HOG","HOH","HOI","HOM","HON","HOO","HOP","HOS","HOT","HOW","HOX","HOY","HUB","HUE","HUG","HUH","HUI","HUM","HUN","HUP","HUT","HYE","HYP",
+    "ICE","ICH","ICK","ICY","IDE","IDS","IFF","IFS","IGG","ILK","ILL","IMP","INK","INN","INS","ION","IOS","IRE","IRK","ISH","ISM","ISO","ITA","ITS","IVY","IWI",
+    "JAB","JAG","JAI","JAK","JAM","JAP","JAR","JAW","JAY","JEE","JET","JEU","JEW","JIB","JIG","JIN","JIZ","JOB","JOE","JOG","JOL","JOR","JOT","JOW","JOY","JUD","JUG","JUN","JUS","JUT",
+    "KAB","KAE","KAF","KAI","KAK","KAS","KAT","KAW","KAY","KEA","KEB","KED","KEE","KEF","KEG","KEN","KEP","KET","KEX","KEY","KHI","KID","KIF","KIN","KIP","KIR","KIS","KIT","KOA","KOB","KOI","KON","KOP","KOR","KOS","KOW","KUE","KYE","KYU",
+    "LAB","LAC","LAD","LAG","LAH","LAM","LAP","LAR","LAS","LAT","LAV","LAW","LAX","LAY","LEA","LED","LEE","LEG","LEI","LEK","LEP","LES","LET","LEU","LEV","LEW","LEX","LEY","LEZ","LIB","LID","LIE","LIG","LIN","LIP","LIS","LIT","LOB","LOD","LOG","LOO","LOP","LOR","LOS","LOT","LOU","LOW","LOX","LOY","LUD","LUG","LUM","LUR","LUV","LUX","LYE","LYM",
+    "MAA","MAC","MAD","MAE","MAG","MAK","MAL","MAM","MAN","MAP","MAR","MAS","MAT","MAW","MAX","MAY","MED","MEE","MEG","MEH","MEL","MEM","MEN","MES","MET","MEU","MEW","MHO","MIB","MIC","MID","MIG","MIL","MIM","MIR","MIS","MIX","MIZ","MMM","MOA","MOB","MOC","MOD","MOE","MOG","MOI","MOL","MOM","MON","MOO","MOP","MOR","MOS","MOT","MOU","MOW","MOY","MOZ","MUD","MUG","MUM","MUN","MUS","MUT","MUX","MYC",
+    "NAB","NAE","NAG","NAH","NAM","NAN","NAP","NAS","NAT","NAV","NAW","NAY","NEB","NED","NEE","NEF","NEG","NEK","NEP","NET","NEW","NEX","NIB","NID","NIE","NIL","NIM","NIP","NIS","NIT","NIX","NOB","NOD","NOE","NOG","NOH","NOM","NON","NOO","NOR","NOS","NOT","NOW","NOX","NOY","NUB","NUG","NUN","NUR","NUS","NUT","NYE","NYS",
+    "OAF","OAK","OAR","OAT","OBA","OBE","OBI","OBO","OBS","OCA","OCH","ODA","ODD","ODE","ODS","OES","OFF","OFT","OHM","OHO","OHS","OIK","OIL","OIS","OKA","OKE","OLD","OLE","OLM","OMS","ONE","ONO","ONS","ONY","OOF","OOH","OOM","OON","OOP","OOR","OOS","OOT","OPE","OPS","OPT","ORA","ORB","ORC","ORD","ORE","ORF","ORS","ORT","OSE","OUD","OUK","OUP","OUR","OUS","OUT","OVA","OWE","OWL","OWN","OWT","OXO","OXY","OYE","OYS",
+    "PAC","PAD","PAH","PAL","PAM","PAN","PAP","PAR","PAS","PAT","PAV","PAW","PAX","PAY","PEA","PEC","PED","PEE","PEG","PEH","PEL","PEN","PEP","PER","PES","PET","PEW","PHI","PHO","PHT","PIA","PIC","PIE","PIG","PIN","PIP","PIR","PIS","PIT","PIU","PIX","PIZ","PLU","PLY","POA","POD","POH","POI","POL","POM","POO","POP","POR","POS","POT","POW","POX","POZ","PRE","PRO","PRY","PSI","PST","PUB","PUD","PUG","PUH","PUL","PUM","PUN","PUP","PUR","PUS","PUT","PUY","PYE","PYX",
+    "QAT","QIS","QUA","QUI","QUO",
+    "RAD","RAE","RAG","RAH","RAI","RAJ","RAM","RAN","RAP","RAS","RAT","RAV","RAW","RAX","RAY","REB","REC","RED","REE","REF","REG","REH","REI","REM","REN","REO","REP","RES","RET","REV","REW","REX","REZ","RHO","RHY","RIA","RIB","RIC","RID","RIF","RIG","RIM","RIN","RIP","RIT","RIZ","ROB","ROC","ROD","ROE","ROK","ROM","ROO","ROT","ROW","RUA","RUB","RUC","RUD","RUE","RUG","RUM","RUN","RUR","RUS","RUT","RYA","RYE",
+    "SAB","SAC","SAD","SAE","SAG","SAI","SAL","SAM","SAN","SAP","SAR","SAT","SAU","SAV","SAW","SAX","SAY","SEA","SEC","SED","SEE","SEG","SEI","SEL","SEN","SER","SET","SEV","SEW","SEX","SEY","SHE","SHH","SHY","SIB","SIC","SIF","SIG","SIK","SIM","SIN","SIP","SIR","SIS","SIT","SIX","SKA","SKI","SKY","SLY","SMA","SNY","SOB","SOC","SOD","SOG","SOH","SOL","SOM","SON","SOP","SOS","SOT","SOU","SOV","SOW","SOX","SOY","SOZ","SPA","SPY","SRI","STY","SUB","SUD","SUE","SUI","SUK","SUM","SUN","SUP","SUQ","SUS","SWY",
+    "TAB","TAD","TAE","TAG","TAI","TAJ","TAK","TAM","TAN","TAO","TAP","TAR","TAS","TAT","TAU","TAV","TAW","TAX","TAY","TEA","TED","TEE","TEF","TEG","TEL","TEN","TES","TET","TEW","TEX","THE","THO","THY","TIC","TID","TIE","TIG","TIL","TIN","TIP","TIS","TIT","TIX","TIZ","TOD","TOE","TOG","TOM","TON","TOO","TOP","TOR","TOT","TOW","TOY","TRY","TSK","TUB","TUG","TUI","TUM","TUN","TUP","TUT","TUX","TWA","TWO","TWP","TYE","TYG",
+    "UDO","UDS","UEY","UFO","UGH","UGL","UGS","UKE","ULE","ULU","UMM","UMP","UMU","UNS","UPO","UPS","URB","URD","URE","URN","URP","USE","UTA","UTE","UTS","UTU","UVA",
+    "VAC","VAN","VAR","VAS","VAT","VAU","VAV","VAW","VAX","VEE","VEG","VET","VEX","VIA","VID","VIE","VIG","VIM","VIN","VIS","VLY","VOE","VOG","VOL","VOR","VOW","VOX","VUG","VUM",
+    "WAB","WAD","WAE","WAG","WAI","WAN","WAP","WAR","WAS","WAT","WAW","WAX","WAY","WEB","WED","WEE","WEM","WEN","WET","WEX","WEY","WHA","WHO","WHY","WIG","WIN","WIS","WIT","WIZ","WOE","WOG","WOK","WON","WOO","WOP","WOS","WOT","WOW","WOX","WRY","WUD","WUS","WUT",
+    "XAD","XAF","XAP","XED","XEE","XIS","XIU","XOR","XOW","XOY","XUB","XUD","XUE","XUI","XUK","XUL","XUM","XUN","XUP","XUS","XUT","XYL","XYS",
+    "YAD","YAE","YAG","YAH","YAK","YAM","YAN","YAP","YAR","YAW","YAY","YEA","YEH","YEN","YEP","YER","YES","YET","YEW","YEX","YEY","YID","YIN","YIP","YOB","YOD","YOK","YOM","YON","YOU","YOW","YUG","YUK","YUM","YUP","YUS","YUT","YUX",
+    "ZAD","ZAF","ZAG","ZAH","ZAI","ZAK","ZAL","ZAM","ZAN","ZAP","ZAR","ZAS","ZAT","ZAW","ZAX","ZAY","ZEA","ZED","ZEE","ZEK","ZEL","ZEM","ZEN","ZEP","ZEX","ZEY","ZHO","ZIG","ZIN","ZIP","ZIT","ZIZ","ZOA","ZOB","ZOD","ZOE","ZOG","ZOL","ZOO","ZOP","ZOR","ZOS","ZOT","ZOU","ZOW","ZUB","ZUD","ZUG","ZUK","ZUL","ZUM","ZUN","ZUP","ZUS","ZUT","ZUX","ZUZ","ZZZ"
+];
+    let timerInterval;
+    let userWords = [];
+
+    // --- ระบบควบคุมหน้าจอ ---
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        clearInterval(timerInterval);
+        
+        if(id === '2letter-screen') startChallenge('g2');
+        if(id === '3letter-screen') startChallenge('g3');
+    }
+
+    // --- ระบบ Challenge ---
+    function startChallenge(pfx) {
+        userWords = [];
+        document.getElementById(pfx+'-stack').innerHTML = "";
+        document.getElementById(pfx+'-input').value = "";
+        document.getElementById(pfx+'-input').focus();
+        let start = Date.now();
+        timerInterval = setInterval(() => {
+            let diff = Math.floor((Date.now() - start) / 1000);
+            document.getElementById(pfx+'-timer').innerText = 
+                `${Math.floor(diff/60).toString().padStart(2,'0')}:${(diff%60).toString().padStart(2,'0')}`;
+        }, 1000);
+    }
+
+    function handleInput(e, len, pfx) {
+        let val = e.target.value.toUpperCase().trim();
+        if(val.length === len) {
+            userWords.push(val);
+            let tag = document.createElement('div');
+            tag.className = 'word-tag';
+            tag.innerText = val;
+            document.getElementById(pfx+'-stack').prepend(tag);
+            e.target.value = "";
+        }
+    }
+
+    document.getElementById('g2-input').addEventListener('input', (e) => handleInput(e, 2, 'g2'));
+    document.getElementById('g3-input').addEventListener('input', (e) => handleInput(e, 3, 'g3'));
+
+    function finishGame(pfx, refList) {
+        clearInterval(timerInterval);
+        let uniqueWords = [...new Set(userWords)];
+        let correct = uniqueWords.filter(w => refList.includes(w)).length;
+        alert(`จบการฝึก!\nพิมพ์ไปทั้งหมด: ${userWords.length} คำ\nถูกต้อง (ไม่ซ้ำ): ${correct} คำ`);
+        showScreen('hub-screen');
+    }
+</script>
+</body>
+</html>
